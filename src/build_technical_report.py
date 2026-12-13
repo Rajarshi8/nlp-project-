@@ -282,9 +282,9 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
     disp_df = pd.read_csv(TABLES_DIR / "fairness_disparity_summary.csv")
 
     meta = {
-        "tag": "CAPSTONE PROJECT REPORT",
+        "tag": "AM791 · NEURAL NETWORKS AND DEEP LEARNING LAB",
         "title": "Student Academic Performance Prediction System",
-        "subtitle": "End-to-End Deep Learning Application with PyTorch, FastAPI, and React",
+        "subtitle": "Capstone Project Report — End-to-End Deep Learning Application (PyTorch, FastAPI & React)",
     }
 
     # Curated optimization trials for clean readability
@@ -366,12 +366,14 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
             rows=(
                 ("Student Name", "Chirag Nahata"),
                 ("Roll Number", "123231211015"),
+                ("Registration Number", "231230110242"),
+                ("Course", "AM791 — Neural Networks and Deep Learning Lab"),
                 ("Live Application", "https://capstoneproject.chiragnahata.dpdns.org"),
                 ("GitHub Repository", "https://github.com/chiragnahata/Capstone-Project"),
                 ("Dataset & License", "UCI Student Performance (ID 320, Cortez & Silva 2008) — CC BY 4.0"),
                 ("Technology Stack", "PyTorch 2.15, Scikit-Learn, FastAPI, React 19 (Vite 6), Pytest (63/63 passing)"),
             ),
-            font_size=9.0,
+            font_size=8.8,
             col_widths_in=(1.85, 5.15),
         ),
         HeadingBlock("1. Problem Definition & Objectives", level=1),
@@ -398,20 +400,20 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
         FigureBlock(
             "fig1_eda_grade_distribution.png",
             "Figure 1: Distribution of final grades (G3) relative to the pass threshold of 10 (left) and subject-level at-risk rates (right).",
-            width_in=5.4,
+            width_in=5.15,
         ),
         FigureBlock(
             "fig2_feature_correlations.png",
             "Figure 2: Monochrome Pearson correlation matrix across raw academic indicators, period grades, risk flag, and engineered features.",
-            width_in=4.05,
+            width_in=4.0,
         ),
         ParagraphBlock(
-            "Because 382 students appear in both Mathematics and Portuguese records, naive random splitting leaks student profiles "
-            "across evaluation splits. The preprocessing pipeline validates all 18 categorical domains and 13 numeric bounds, hashes the "
-            "13-attribute student quasi-identifier via SHA-256 into an anonymized group key, and applies a two-stage GroupShuffleSplit "
-            "with zero cross-split student overlap. Numeric features are standardized and categoricals one-hot encoded strictly using "
-            "training-set statistics, producing 66 early-intake features, 57 fairness-ablated features (excluding sex, age, address, "
-            "family size, and parent cohabitation), and 71 trajectory features paired with a normalized Period 1 → Period 2 sequence tensor."
+            "Because 382 students are enrolled in both Mathematics and Portuguese, splitting records at random would leak the same student's "
+            "profile across training and evaluation sets. After validating all 18 categorical domains and 13 numeric bounds, the pipeline hashes "
+            "each student's 13 identifying attributes via SHA-256 into an anonymized group key and applies a two-stage GroupShuffleSplit so every "
+            "student appears in only one partition. Statistics are computed strictly from the training split, yielding 66 early-intake features, "
+            "57 fairness-ablated features (without sex, age, address, family size, or parent cohabitation), and 71 trajectory features paired with "
+            "a normalized Period 1 → Period 2 sequence tensor."
         ),
         TableBlock(
             caption="Table 1: Leak-Free Dataset Partitions and Engineered Features Summary",
@@ -433,10 +435,11 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
         ),
         HeadingBlock("3. Deep Learning Models & Optimization", level=1),
         ParagraphBlock(
-            "Two multi-task PyTorch architectures jointly predict continuous G3 grades and at-risk logits. At intake, EarlyInterventionANN "
-            "(84,290 parameters; 83,138 without sensitive attributes) projects tabular inputs to 128 dimensions using BatchNorm1d, SiLU, "
-            "Dropout (0.25), and two residual blocks before dual output heads. Mid-year, AcademicTrajectoryLSTM (171,938 parameters) pairs "
-            "a 2-layer bidirectional LSTM over normalized (G1, G2) sequences with a LayerNorm tabular encoder fused into a 96-unit bottleneck."
+            "Two neural networks address the two stages of an academic term, each predicting both the numeric final grade (G3) and failure risk "
+            "probability simultaneously. At term intake, EarlyInterventionANN (84,290 parameters; 83,138 without sensitive attributes) processes "
+            "tabular features through a 128-unit residual MLP with BatchNorm1d, SiLU activations, and Dropout (0.25). Mid-year, once Period 1 "
+            "and Period 2 scores exist, AcademicTrajectoryLSTM (171,938 parameters) combines a 2-layer bidirectional LSTM over normalized (G1, G2) "
+            "sequences with a LayerNorm tabular encoder fused into a 96-unit bottleneck."
         ),
         EquationBlock(
             "Multi-Task Loss = 2.5 × SmoothL1(G3_pred / 4.0, G3_true / 4.0) + 1.0 × WeightedBCE(risk_logit, at_risk; pos_weight = 3.0)"
@@ -466,12 +469,13 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
         ),
         HeadingBlock("4. Held-Out Test Evaluation & Baseline Comparison", level=1),
         ParagraphBlock(
-            "All three PyTorch models were evaluated alongside four Scikit-Learn baselines (Ridge regression with balanced Logistic Regression, "
-            "and Random Forest regressor/classifier) strictly on the unseen test split of 166 enrollments (100 unseen students, 37 at-risk positives). "
-            "Without period grades, EarlyInterventionANN achieved the lowest grade error (MAE = 2.4475) and outperformed Logistic Regression on "
-            "ROC-AUC (0.772 vs. 0.761), while Random Forest had higher ROC-AUC (0.812) at lower recall (0.432 vs. 0.568–0.595). Incorporating "
-            "G1 and G2 in AcademicTrajectoryLSTM reduced MAE by 50% (1.225) and reached ROC-AUC = 0.964 (Accuracy = 89.8%, F1 = 0.785). On this "
-            "725-row training split, classical Random Forest (trajectory) retained slightly lower RMSE (1.406) due to near-linear G2-to-G3 scaling."
+            "All three PyTorch models were benchmarked alongside four Scikit-Learn baselines (Ridge regression with balanced Logistic Regression, "
+            "and Random Forest regressor/classifier) on the unseen test set of 166 enrollments (100 unseen students, 37 at-risk cases). "
+            "Before term grades exist, demographic and study habits alone provide an early warning signal: EarlyInterventionANN achieved the "
+            "lowest grade error (MAE = 2.4475) and edged out Logistic Regression on ROC-AUC (0.772 vs. 0.761), while Random Forest scored higher "
+            "ROC-AUC (0.812) at lower recall (0.432 vs. 0.568–0.595). Once G1 and G2 grades become available, AcademicTrajectoryLSTM cuts grade "
+            "error by half (MAE = 1.225) and detects at-risk students reliably (ROC-AUC = 0.964, Accuracy = 89.8%, F1 = 0.785), while tree-based "
+            "Random Forest retains slightly lower RMSE (1.406) on this 725-row split due to near-linear G2-to-G3 scaling."
         ),
         TableBlock(
             caption="Table 3: Held-Out Test Performance vs. Classical Baselines (n = 166)",
@@ -493,11 +497,11 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
         ),
         HeadingBlock("5. Fairness Analysis & Limitations", level=1),
         ParagraphBlock(
-            "Subgroup parity was audited across sex, urban/rural address, parental education tier, and subject. Removing explicit sensitive "
-            "attributes in EarlyInterventionANN-Fair reduced parental-education MAE disparity (0.1008 → 0.0033) and subject equal-opportunity "
-            "gap (0.1190 → 0.0536), yet worsened urban/rural disparities (demographic parity gap 0.1021 → 0.2576; equal-opportunity gap "
-            "0.0979 → 0.3182) because remaining variables (travel time, home internet, parental education) act as socioeconomic proxies. "
-            "Incorporating objective mid-year trajectory grades in AcademicTrajectoryLSTM kept false-positive rate gaps ≤ 0.0245 across all groups."
+            "Fairness parity was audited across sex, urban/rural address, parental education tier, and course subject. Simply deleting explicit "
+            "demographic columns in EarlyInterventionANN-Fair narrowed parental-education MAE disparity (0.1008 → 0.0033) and subject "
+            "equal-opportunity gap (0.1190 → 0.0536), yet widened urban/rural gaps (demographic parity 0.1021 → 0.2576; equal opportunity "
+            "0.0979 → 0.3182) because travel time, home internet access, and parental education still act as socioeconomic proxies. "
+            "In contrast, conditioning mid-year predictions on observed G1/G2 progress in AcademicTrajectoryLSTM kept false-positive rate gaps ≤ 0.0245 across all groups."
         ),
         TableBlock(
             caption="Table 4: Held-Out Subgroup Fairness Disparity Gaps (Lower Indicates Closer Parity)",

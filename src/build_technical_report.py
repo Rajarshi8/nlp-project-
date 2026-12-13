@@ -348,11 +348,11 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
             caption="Submission Details and Project Links",
             headers=("Field", "Details"),
             rows=(
-                ("Student Name / Roll No.", "[Insert Name / Roll No.]"),
-                ("Course / Exam Submission", "[Insert Course Code / Capstone Exam Title]"),
-                ("GitHub Repository URL", "[Insert GitHub Repository URL] (local workspace: d:\\Capstone Project)"),
-                ("Live Demo / Video Link", "[Insert Live Demo or Video URL] (local React app: http://127.0.0.1:8000/)"),
-                ("API Documentation (Swagger)", "http://127.0.0.1:8000/docs (/health, /predict, /predict/batch, /metrics, /fairness)"),
+                ("Student Name", "Chirag Nahata"),
+                ("Roll Number", "123231211015"),
+                ("Registration Number", ""),
+                ("Live Application", "https://capstoneproject.chiragnahata.dpdns.org"),
+                ("GitHub Repository", "https://github.com/chiragnahata/Capstone-Project"),
                 ("Dataset & License", "UCI Student Performance (ID 320, Cortez & Silva 2008, CC BY 4.0) -- 1,044 rows / 662 students"),
                 ("Technology Stack", "PyTorch >=2.5 (Python 3.14.10), Scikit-Learn, FastAPI, React 19 (Vite 6 + Recharts), Pytest (63/63 pass)"),
             ),
@@ -591,13 +591,13 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
             "Build & Run Commands: ",
             "Run .\\.venv\\Scripts\\python.exe -m src.data_pipeline, -m src.train_and_optimize, -m src.evaluate_and_audit, and -m src.build_technical_report; "
             "build React via cd frontend && npm install && npm run build; launch via .\\.venv\\Scripts\\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000 "
-            "(SPA at http://127.0.0.1:8000/, Swagger at /docs); run tests via .\\.venv\\Scripts\\python.exe -m pytest -v tests.",
+            "(SPA at http://127.0.0.1:8000/); run tests via .\\.venv\\Scripts\\python.exe -m pytest -v tests.",
         ),
         BulletBlock(
             "Exam Demonstration Steps: ",
             "(1) Tab 1 Overview: show FastAPI Connected status, 1,044-record KPIs, and G3/failure charts; (2) Tab 2 Predictor: run At-Risk Early Warning Profile "
             "(EarlyInterventionANN) and Borderline Recovery G1=8->G2=11 (AcademicTrajectoryLSTM); (3) Tab 3 Batch Screening: load test.csv (166 rows), score via /predict/batch, "
-            "and export CSV; (4) Tabs 4-5: inspect 14 trials, 7-model benchmark, and fairness audit; (5) Tab 6 & /docs: verify OpenAPI endpoints and 63/63 pytest pass.",
+            "and export CSV; (4) Tabs 4-5: inspect 14 trials, 7-model benchmark, and fairness audit; (5) Tab 6: verify API & Architecture status and 63/63 pytest pass.",
         ),
     ]
     return meta, blocks

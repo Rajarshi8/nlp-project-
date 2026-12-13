@@ -1,0 +1,13 @@
+model,attribute,demographic_parity_diff,equal_opportunity_diff,fpr_gap,mae_gap
+EarlyInterventionANN,sex,0.0867,0.1,0.0502,0.3988
+EarlyInterventionANN,address,0.1021,0.0979,0.0439,0.8736
+EarlyInterventionANN,parent_edu_tier,0.188,0.3386,0.0822,0.1008
+EarlyInterventionANN,subject,0.33,0.119,0.3373,1.394
+EarlyInterventionANN (Fair),sex,0.0765,0.1067,0.0859,0.56
+EarlyInterventionANN (Fair),address,0.2576,0.3182,0.1686,0.7995
+EarlyInterventionANN (Fair),parent_edu_tier,0.2965,0.2671,0.2375,0.0033
+EarlyInterventionANN (Fair),subject,0.2394,0.0536,0.2588,1.2558
+AcademicTrajectoryLSTM,sex,0.0798,0.0067,0.0245,0.4709
+AcademicTrajectoryLSTM,address,0.0517,0.1573,0.0021,0.242
+AcademicTrajectoryLSTM,parent_edu_tier,0.153,0.0839,0.0211,0.0811
+AcademicTrajectoryLSTM,subject,0.1333,0.0446,0.0056,0.6795

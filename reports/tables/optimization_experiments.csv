@@ -1,0 +1,15 @@
+trial_id,model_family,mode,include_sensitive,activation,optimizer_name,lr,weight_decay,dropout,hidden_dim,depth,batch_size,max_epochs,patience,use_batchnorm,best_epoch,best_val_loss,val_rmse,val_mae,val_roc_auc,val_f1
+early_relu_adam_noreg,EarlyInterventionANN,early,True,relu,adam,0.001,0.0,0.0,128,2,32,90,16,True,1,2.01067,3.7455,2.5663,0.6852,0.411
+early_relu_adamw_reg,EarlyInterventionANN,early,True,relu,adamw,0.001,0.001,0.25,128,2,32,90,16,True,5,2.00977,3.6067,2.4783,0.7213,0.4146
+early_gelu_adamw_reg,EarlyInterventionANN,early,True,gelu,adamw,0.001,0.001,0.25,128,2,32,90,16,True,5,2.01537,3.5784,2.4571,0.7206,0.4524
+early_silu_adamw_reg,EarlyInterventionANN,early,True,silu,adamw,0.001,0.001,0.25,128,2,32,90,16,True,5,1.94778,3.5366,2.4321,0.7361,0.4651
+early_leaky_adamw_reg,EarlyInterventionANN,early,True,leaky_relu,adamw,0.001,0.001,0.25,128,2,32,90,16,True,5,1.99669,3.5805,2.4658,0.7276,0.4096
+early_gelu_sgd_reg,EarlyInterventionANN,early,True,gelu,sgd,0.005,0.001,0.25,128,2,32,90,16,True,5,1.98761,3.689,2.5246,0.6939,0.411
+early_gelu_adamw_wide_hi_drop,EarlyInterventionANN,early,True,gelu,adamw,0.0008,0.002,0.35,192,3,32,90,16,True,7,2.06296,3.5939,2.4585,0.7412,0.5333
+early_gelu_adamw_compact,EarlyInterventionANN,early,True,gelu,adamw,0.0015,0.0005,0.2,64,2,32,90,16,True,6,1.96882,3.5371,2.3992,0.7305,0.4222
+traj_relu_adam_noreg,AcademicTrajectoryLSTM,trajectory,True,relu,adam,0.002,0.0,0.0,96,2,32,90,16,True,4,0.8777,2.1596,1.3356,0.9518,0.7381
+traj_gelu_adamw_reg,AcademicTrajectoryLSTM,trajectory,True,gelu,adamw,0.002,0.001,0.2,96,2,32,90,16,True,5,0.86129,2.1369,1.2944,0.9533,0.725
+traj_silu_adamw_reg,AcademicTrajectoryLSTM,trajectory,True,silu,adamw,0.002,0.001,0.2,96,2,32,90,16,True,5,0.8248,2.1185,1.2868,0.9574,0.7407
+traj_silu_sgd_reg,AcademicTrajectoryLSTM,trajectory,True,silu,sgd,0.01,0.001,0.2,96,2,32,90,16,True,12,0.83614,2.0209,1.2468,0.9557,0.7945
+traj_silu_adamw_deep,AcademicTrajectoryLSTM,trajectory,True,silu,adamw,0.0015,0.002,0.25,128,2,32,90,16,True,9,0.77525,1.8515,1.2242,0.9581,0.7692
+early_fair_no_sensitive,EarlyInterventionANN,early,False,silu,adamw,0.001,0.001,0.25,128,2,32,90,16,True,3,1.92784,3.515,2.4489,0.7564,0.4494

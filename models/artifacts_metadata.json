@@ -1,0 +1,268 @@
+{
+  "dataset": {
+    "source": "UCI Machine Learning Repository (ID 320) - Student Performance (Cortez & Silva, 2008)",
+    "license": "CC BY 4.0",
+    "total_records": 1044,
+    "unique_anonymized_students": 662,
+    "train_rows": 725,
+    "val_rows": 153,
+    "test_rows": 166,
+    "test_at_risk_rate": 0.2229
+  },
+  "models": {
+    "early_ann": {
+      "arch": "EarlyInterventionANN",
+      "input_dim": 66,
+      "hidden_dim": 128,
+      "num_blocks": 2,
+      "activation": "silu",
+      "dropout": 0.25,
+      "use_batchnorm": true
+    },
+    "early_ann_fair": {
+      "arch": "EarlyInterventionANN",
+      "input_dim": 57,
+      "hidden_dim": 128,
+      "num_blocks": 2,
+      "activation": "silu",
+      "dropout": 0.25,
+      "use_batchnorm": true
+    },
+    "trajectory_lstm": {
+      "arch": "AcademicTrajectoryLSTM",
+      "tab_dim": 71,
+      "seq_dim": 4,
+      "lstm_hidden": 64,
+      "lstm_layers": 2,
+      "tab_hidden": 128,
+      "activation": "silu",
+      "dropout": 0.25
+    }
+  },
+  "test_metrics": [
+    {
+      "model_name": "EarlyInterventionANN (PyTorch)",
+      "mode": "early",
+      "mae": 2.4475,
+      "rmse": 3.714,
+      "r2": 0.115,
+      "accuracy": 0.7289,
+      "precision": 0.42,
+      "recall": 0.5676,
+      "f1": 0.4828,
+      "roc_auc": 0.7723,
+      "pr_auc": 0.4726,
+      "brier_score": 0.167,
+      "tn": 100,
+      "fp": 29,
+      "fn": 16,
+      "tp": 21
+    },
+    {
+      "model_name": "EarlyInterventionANN-Fair (PyTorch)",
+      "mode": "early_fair",
+      "mae": 2.624,
+      "rmse": 3.8653,
+      "r2": 0.0414,
+      "accuracy": 0.747,
+      "precision": 0.449,
+      "recall": 0.5946,
+      "f1": 0.5116,
+      "roc_auc": 0.7656,
+      "pr_auc": 0.5175,
+      "brier_score": 0.1729,
+      "tn": 102,
+      "fp": 27,
+      "fn": 15,
+      "tp": 22
+    },
+    {
+      "model_name": "AcademicTrajectoryLSTM (PyTorch)",
+      "mode": "trajectory",
+      "mae": 1.2247,
+      "rmse": 1.9669,
+      "r2": 0.7518,
+      "accuracy": 0.8976,
+      "precision": 0.7381,
+      "recall": 0.8378,
+      "f1": 0.7848,
+      "roc_auc": 0.964,
+      "pr_auc": 0.8803,
+      "brier_score": 0.0776,
+      "tn": 118,
+      "fp": 11,
+      "fn": 6,
+      "tp": 31
+    },
+    {
+      "model_name": "Baseline Linear/Logistic (early)",
+      "mode": "early",
+      "mae": 2.6491,
+      "rmse": 3.7427,
+      "r2": 0.1012,
+      "accuracy": 0.7169,
+      "precision": 0.4167,
+      "recall": 0.6757,
+      "f1": 0.5155,
+      "roc_auc": 0.7607,
+      "pr_auc": 0.5164,
+      "brier_score": 0.1858,
+      "tn": 94,
+      "fp": 35,
+      "fn": 12,
+      "tp": 25
+    },
+    {
+      "model_name": "Baseline RandomForest (early)",
+      "mode": "early",
+      "mae": 2.4919,
+      "rmse": 3.5959,
+      "r2": 0.1704,
+      "accuracy": 0.747,
+      "precision": 0.4324,
+      "recall": 0.4324,
+      "f1": 0.4324,
+      "roc_auc": 0.8119,
+      "pr_auc": 0.4718,
+      "brier_score": 0.1532,
+      "tn": 108,
+      "fp": 21,
+      "fn": 21,
+      "tp": 16
+    },
+    {
+      "model_name": "Baseline Linear/Logistic (trajectory)",
+      "mode": "trajectory",
+      "mae": 0.9214,
+      "rmse": 1.4824,
+      "r2": 0.859,
+      "accuracy": 0.8855,
+      "precision": 0.7045,
+      "recall": 0.8378,
+      "f1": 0.7654,
+      "roc_auc": 0.9692,
+      "pr_auc": 0.9082,
+      "brier_score": 0.0745,
+      "tn": 116,
+      "fp": 13,
+      "fn": 6,
+      "tp": 31
+    },
+    {
+      "model_name": "Baseline RandomForest (trajectory)",
+      "mode": "trajectory",
+      "mae": 0.8669,
+      "rmse": 1.4064,
+      "r2": 0.8731,
+      "accuracy": 0.9157,
+      "precision": 0.7556,
+      "recall": 0.9189,
+      "f1": 0.8293,
+      "roc_auc": 0.9751,
+      "pr_auc": 0.9039,
+      "brier_score": 0.0601,
+      "tn": 118,
+      "fp": 11,
+      "fn": 3,
+      "tp": 34
+    }
+  ],
+  "fairness_disparities": [
+    {
+      "model": "EarlyInterventionANN",
+      "attribute": "sex",
+      "demographic_parity_diff": 0.0867,
+      "equal_opportunity_diff": 0.1,
+      "fpr_gap": 0.0502,
+      "mae_gap": 0.3988
+    },
+    {
+      "model": "EarlyInterventionANN",
+      "attribute": "address",
+      "demographic_parity_diff": 0.1021,
+      "equal_opportunity_diff": 0.0979,
+      "fpr_gap": 0.0439,
+      "mae_gap": 0.8736
+    },
+    {
+      "model": "EarlyInterventionANN",
+      "attribute": "parent_edu_tier",
+      "demographic_parity_diff": 0.188,
+      "equal_opportunity_diff": 0.3386,
+      "fpr_gap": 0.0822,
+      "mae_gap": 0.1008
+    },
+    {
+      "model": "EarlyInterventionANN",
+      "attribute": "subject",
+      "demographic_parity_diff": 0.33,
+      "equal_opportunity_diff": 0.119,
+      "fpr_gap": 0.3373,
+      "mae_gap": 1.394
+    },
+    {
+      "model": "EarlyInterventionANN (Fair)",
+      "attribute": "sex",
+      "demographic_parity_diff": 0.0765,
+      "equal_opportunity_diff": 0.1067,
+      "fpr_gap": 0.0859,
+      "mae_gap": 0.56
+    },
+    {
+      "model": "EarlyInterventionANN (Fair)",
+      "attribute": "address",
+      "demographic_parity_diff": 0.2576,
+      "equal_opportunity_diff": 0.3182,
+      "fpr_gap": 0.1686,
+      "mae_gap": 0.7995
+    },
+    {
+      "model": "EarlyInterventionANN (Fair)",
+      "attribute": "parent_edu_tier",
+      "demographic_parity_diff": 0.2965,
+      "equal_opportunity_diff": 0.2671,
+      "fpr_gap": 0.2375,
+      "mae_gap": 0.0033
+    },
+    {
+      "model": "EarlyInterventionANN (Fair)",
+      "attribute": "subject",
+      "demographic_parity_diff": 0.2394,
+      "equal_opportunity_diff": 0.0536,
+      "fpr_gap": 0.2588,
+      "mae_gap": 1.2558
+    },
+    {
+      "model": "AcademicTrajectoryLSTM",
+      "attribute": "sex",
+      "demographic_parity_diff": 0.0798,
+      "equal_opportunity_diff": 0.0067,
+      "fpr_gap": 0.0245,
+      "mae_gap": 0.4709
+    },
+    {
+      "model": "AcademicTrajectoryLSTM",
+      "attribute": "address",
+      "demographic_parity_diff": 0.0517,
+      "equal_opportunity_diff": 0.1573,
+      "fpr_gap": 0.0021,
+      "mae_gap": 0.242
+    },
+    {
+      "model": "AcademicTrajectoryLSTM",
+      "attribute": "parent_edu_tier",
+      "demographic_parity_diff": 0.153,
+      "equal_opportunity_diff": 0.0839,
+      "fpr_gap": 0.0211,
+      "mae_gap": 0.0811
+    },
+    {
+      "model": "AcademicTrajectoryLSTM",
+      "attribute": "subject",
+      "demographic_parity_diff": 0.1333,
+      "equal_opportunity_diff": 0.0446,
+      "fpr_gap": 0.0056,
+      "mae_gap": 0.6795
+    }
+  ]
+}

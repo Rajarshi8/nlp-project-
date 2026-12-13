@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+.uv_cache/
+env/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Streamlit runtime
+.streamlit/secrets.toml
+
+# Frontend dependencies
+frontend/node_modules/
+
+# System files
+.DS_Store
+Thumbs.db

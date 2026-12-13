@@ -1,0 +1,13 @@
+.venv/
+.uv_cache/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+reports/*.docx
+reports/*.pdf
+reports/*.tex
+tests/
+.git/

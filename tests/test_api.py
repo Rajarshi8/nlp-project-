@@ -2,8 +2,6 @@
 
 import io
 import json
-import re
-
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -79,12 +77,12 @@ def test_health_and_metadata_endpoints():
     assert sample.status_code == 200
     assert sample.json()["count"] == 166
 
-    fig_resp = client.get("/artifacts/figures/fig1_eda_grade_distribution.png")
-    assert fig_resp.status_code == 200
-
     root_resp = client.get("/")
     assert root_resp.status_code == 200
-    assert "Student Academic Performance Prediction System" in root_resp.text
+    assert "streamlit run streamlit_app.py" in root_resp.json()["frontend"]
+
+    fig_resp = client.get("/artifacts/figures/fig1_eda_grade_distribution.png")
+    assert fig_resp.status_code == 200
 
 
 def test_predict_early_and_trajectory_modes():
@@ -194,16 +192,7 @@ def test_predict_risk_consistency_on_failing_grades():
     assert "On track" not in body["recommended_action"]
 
 
-def test_static_spa_assets_docs_and_all_monochrome_figures():
-    root_resp = client.get("/")
-    assert root_resp.status_code == 200
-    asset_paths = re.findall(r'/(assets/[^"\'>\s]+\.(?:css|js))', root_resp.text)
-    assert len(asset_paths) >= 2
-    for asset_path in asset_paths:
-        res = client.get(f"/{asset_path}")
-        assert res.status_code == 200
-        assert len(res.content) > 0
-
+def test_api_docs_and_all_monochrome_figures():
     docs_resp = client.get("/docs")
     assert docs_resp.status_code == 200
 

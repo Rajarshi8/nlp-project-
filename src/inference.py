@@ -1,4 +1,4 @@
-"""Unified PyTorch inference service used by the FastAPI backend and React SPA."""
+"""Unified PyTorch inference service used by the FastAPI backend and Streamlit app."""
 
 from __future__ import annotations
 

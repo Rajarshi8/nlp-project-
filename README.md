@@ -1,6 +1,6 @@
 # Student Academic Performance Prediction System
 
-An end-to-end PyTorch deep learning, fairness auditing, FastAPI REST API, and interactive **React (Vite + Recharts)** web application for predicting secondary school final grades (`G3`, 0–20 Portuguese scale) and academic failure risk (`G3 < 10.0`) across **Early-Intervention (Intake)** and **Mid-Year Trajectory** stages.
+An end-to-end PyTorch deep learning, fairness auditing, FastAPI REST API, and interactive **Streamlit** web application for predicting secondary school final grades (`G3`, 0–20 Portuguese scale) and academic failure risk (`G3 < 10.0`) across **Early-Intervention (Intake)** and **Mid-Year Trajectory** stages.
 
 Built on the **UCI Student Performance Dataset** (`ID 320`, Cortez & Silva, 2008; **CC BY 4.0**), covering **1,044 enrollments** across **662 unique anonymized students** in Mathematics (`395`) and Portuguese Language (`649`).
 
@@ -20,10 +20,10 @@ Built on the **UCI Student Performance Dataset** (`ID 320`, Cortez & Silva, 2008
    - **`AcademicTrajectoryLSTM` (`trajectory_lstm.pt`, 171,938 params, `tab_dim=71`, `seq_dim=4`):** Hybrid 2-layer Bidirectional LSTM (`hidden=64`) fused with a `LayerNorm` tabular context encoder.
    - **`MultiTaskAcademicLoss`:** Weighted `SmoothL1Loss(beta=0.5)` on normalized grades (`reg_weight=2.5`) + `BCEWithLogitsLoss(pos_weight=3.0)` (`cls_weight=1.0`).
 
-3. **Production Inference, FastAPI Backend & React SPA (`frontend/`):**
+3. **Production Inference, FastAPI Backend & Streamlit UI (`streamlit_app.py`):**
    - **`src/inference.py`:** Unified CPU inference service with `deduplicate=False` (preserving 1-to-1 batch order), `Auto` routing, strict mixed-batch contract, and a **conservative advisor safety net** (`at_risk_flag = bool(prob >= 0.5 or predicted_g3 < 10.0)` with reconciled `risk_tier` and `recommended_action`).
-   - **`api/main.py` & `api/schemas.py`:** Strict Pydantic v2 (`extra="forbid"`) REST endpoints (`/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary`, `/dataset/sample-test`, `/predict`, `/predict/batch`, `/docs`), custom `RequestValidationError` sanitization for non-finite JSON values (`NaN`, `Infinity`, `-Infinity`), CORS middleware, static figure serving (`/artifacts/figures`), and built React SPA hosting at `/`.
-   - **`frontend/` (React 19 + Vite 6 + Recharts + Lucide):** 6-tab single-page React application (`OverviewTab`, `PredictorTab` with presets, `BatchTab` CSV Cohort Screening, `EvaluationTab`, `FairnessTab`, `ApiArchitectureTab`).
+   - **`api/main.py` & `api/schemas.py`:** Strict Pydantic v2 (`extra="forbid"`) REST endpoints (`/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary`, `/dataset/sample-test`, `/predict`, `/predict/batch`, `/docs`), custom `RequestValidationError` sanitization for non-finite JSON values (`NaN`, `Infinity`, `-Infinity`), and static figure serving (`/artifacts/figures`).
+   - **`streamlit_app.py`:** Six-section Streamlit application with on-demand section rendering, high-contrast light-theme controls, dataset overview, single-student prediction presets, CSV cohort screening, evaluation, fairness audit, and live API architecture/status.
 
 ---
 
@@ -33,16 +33,16 @@ The original repository rubric table began at Criterion 67; Criterion 66 is mapp
 
 | Criterion | Capstone Requirement | Primary Artifacts |
 |---|---|---|
-| **66** | Project Scope, Repository Structure & Reproducibility | `README.md`, `requirements.txt`, `src/config.py`, `.venv\pyvenv.cfg` (`cpython-3.14.10-windows-x86_64-none`), `frontend/package.json` (`node v26.12.1`) |
-| **67** | Problem Identification & Measurable Success Criteria | `docs/TECHNICAL_REPORT.md` (§1), `src/config.py` (`PASS_THRESHOLD=10.0`, `map_grade_band`), `OverviewTab.jsx` |
+| **66** | Project Scope, Repository Structure & Reproducibility | `README.md`, `requirements.txt`, `src/config.py`, `.venv\pyvenv.cfg` (`cpython-3.14.10-windows-x86_64-none`) |
+| **67** | Problem Identification & Measurable Success Criteria | `docs/TECHNICAL_REPORT.md` (§1), `src/config.py` (`PASS_THRESHOLD=10.0`, `map_grade_band`), `streamlit_app.py` |
 | **68** | Dataset Documentation, Governance & EDA | `docs/DATASET_CARD.md`, `data/raw/*.csv`, monochrome `reports/figures/fig1_*.png`, `fig2_*.png` |
 | **69** | Data Engineering, Anonymization & Leak-Free Splits | `src/data_pipeline.py`, `data/processed/*.csv` (`725/153/166` rows, 0 student overlap) |
 | **70** | Deep Learning Architecture Design | `src/models.py`, `models/*.pt` (`EarlyInterventionANN`, `EarlyInterventionANN-Fair`, `AcademicTrajectoryLSTM`) |
 | **71** | Optimization & Regularization Experiments | `src/train_and_optimize.py`, `models/selection_summary.json`, `optimization_experiments.csv`, `fig3`, `fig4` |
 | **72** | Held-Out Evaluation & Classical Baselines | `src/evaluate_and_audit.py`, `test_evaluation_metrics.csv`, `artifacts_metadata.json`, `fig5` |
-| **73** | Fairness Auditing & Ethical Limitations | `src/evaluate_and_audit.py`, `fairness_*.csv`, `fig6`, `FairnessTab.jsx` |
-| **74** | Software, REST API & Interactive UI Integration | `src/inference.py`, `api/main.py`, `api/schemas.py`, `frontend/`, `docs/DEMO_SCRIPT.md` |
-| **75** | Testing & Edge-Case Verification | `tests/test_data_pipeline.py` (25), `tests/test_models.py` (11), `tests/test_api.py` (27) — 63/63 passed + live SPA/API E2E |
+| **73** | Fairness Auditing & Ethical Limitations | `src/evaluate_and_audit.py`, `fairness_*.csv`, `fig6`, `streamlit_app.py` |
+| **74** | Software, REST API & Interactive UI Integration | `src/inference.py`, `api/main.py`, `api/schemas.py`, `streamlit_app.py`, `docs/DEMO_SCRIPT.md` |
+| **75** | Testing & Edge-Case Verification | `tests/test_data_pipeline.py` (25), `tests/test_models.py` (11), `tests/test_api.py` (27) — 63/63 passed + live API E2E |
 | **76** | Technical Report, PDF/DOCX & Demo Docs | `docs/TECHNICAL_REPORT.md`, `src/build_technical_report.py`, `reports/Technical_Report_Student_Performance.{pdf,docx}`, `docs/DEMO_SCRIPT.md` |
 
 ---
@@ -94,7 +94,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-> **Windows Environment & Node Note:** The local virtual environment `.venv\pyvenv.cfg` targets `cpython-3.14.10-windows-x86_64-none`. If `.venv\Scripts\uvicorn.exe` carries a stale executable shebang after relocating the folder, invoke modules via `.\.venv\Scripts\python.exe -m uvicorn ...` and `.\.venv\Scripts\python.exe -m pytest ...`. For the React frontend, Node.js (`node v26.12.1`) is used via `PATH`.
+> **Windows Environment Note:** The local virtual environment `.venv\pyvenv.cfg` targets `cpython-3.14.10-windows-x86_64-none`. If `.venv\Scripts\uvicorn.exe` carries a stale executable shebang after relocating the folder, invoke modules via `.\.venv\Scripts\python.exe -m uvicorn ...` and `.\.venv\Scripts\python.exe -m pytest ...`.
 
 ### 2. Run Data Pipeline, Training, Evaluation & Report Build
 ```powershell
@@ -111,29 +111,23 @@ pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m src.build_technical_report
 ```
 
-### 3. Build React Frontend & Launch Live FastAPI + React Application
+### 3. Launch FastAPI Backend & Streamlit Application
 
-#### Option A: Single-Server Production Mode (FastAPI serving built React SPA)
-```powershell
-# 1. Build React bundle into frontend/dist (if not already built)
-cd frontend
-npm install
-npm run build
-cd ..
-
-# 2. Start FastAPI backend (serves React SPA at http://127.0.0.1:8000/ and Swagger at /docs)
-.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
-
-#### Option B: Hot-Reload Development Mode (FastAPI + Vite Dev Server)
 Open two terminals:
 ```powershell
 # Terminal 1: FastAPI REST Backend (http://127.0.0.1:8000)
 .\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 
-# Terminal 2: React Vite Dev Server (http://localhost:5173, proxies API routes to :8000)
-cd frontend
-npm run dev
+# Terminal 2: Streamlit frontend (http://localhost:8501)
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+The Streamlit app connects to `http://127.0.0.1:8000` by default. To use a different backend, set `STUDENT_API_URL` before launching it. The API remains available at `http://127.0.0.1:8000/docs`.
+
+#### Docker
+Build and run the Streamlit frontend image, pointing it at a reachable FastAPI backend:
+```powershell
+docker build -t student-performance-streamlit .
+docker run --rm -p 8501:8501 -e STUDENT_API_URL=http://host.docker.internal:8000 student-performance-streamlit
 ```
 
 ### 4. Run Automated Tests
@@ -150,19 +144,9 @@ npm run dev
 Capstone Project/
 ├── api/
 │   ├── __init__.py
-│   ├── main.py                                    # FastAPI REST backend + non-finite 422 handler + CORS + React SPA static mount
+│   ├── main.py                                    # FastAPI REST backend + non-finite 422 handler + CORS
 │   └── schemas.py                                 # Pydantic v2 request/response schemas (extra="forbid", strict bounds)
-├── frontend/
-│   ├── index.html
-│   ├── package.json                               # React 19, Vite 6, Recharts, Lucide, @rollup/wasm-node override
-│   ├── vite.config.js                             # Dev proxy to FastAPI :8000
-│   └── src/
-│       ├── App.jsx                                # 6-tab React application shell + live API status
-│       ├── main.jsx
-│       ├── api/client.js                          # Fetch REST client with HTTP 422 error parsing
-│       ├── data/presets.js                        # Student presets & schema domains
-│       ├── styles/app.css                         # React SPA stylesheet
-│       └── components/                            # OverviewTab, PredictorTab, BatchTab, EvaluationTab, FairnessTab, ApiArchitectureTab
+├── streamlit_app.py                               # 6-tab Streamlit application
 ├── data/
 │   ├── raw/                                       # student-mat.csv (395 rows), student-por.csv (649 rows)
 │   └── processed/                                 # student_performance_cleaned.csv, train.csv, val.csv, test.csv
@@ -190,7 +174,7 @@ Capstone Project/
 │   ├── inference.py                               # Unified PyTorch inference service for API and UI
 │   └── build_technical_report.py                  # Reproducible monochrome DOCX report generator
 ├── tests/
-│   ├── test_api.py                                # 27 FastAPI, React SPA, dataset, monochrome figure & 422 edge-case tests
+│   ├── test_api.py                                # FastAPI, dataset, monochrome figure & 422 edge-case tests
 │   ├── test_data_pipeline.py                      # 25 data validation, leak-free split & boundary tests
 │   └── test_models.py                             # 11 PyTorch architecture, monotonicity & risk-consistency tests
 ├── requirements.txt
@@ -202,8 +186,8 @@ Capstone Project/
 ## Verification Summary & Limitations
 
 - **Automated Test Suite (`pytest -v`):** **63/63 passed** (`tests/test_data_pipeline.py` 25/25, `tests/test_models.py` 11/11, `tests/test_api.py` 27/27).
-- **Frontend Production Build (`npm run build`):** `vite build` transformed **2,003** modules cleanly (`node v26.12.1`, exit code `0`) into `frontend/dist/`.
-- **Live End-to-End Integration:** Verified live `uvicorn` serving both the React SPA (`/`, `/assets/index-*.js`, `/assets/index-*.css`) and all REST API routes (`/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary`, `/dataset/sample-test`, `/predict`, `/predict/batch`, `/artifacts/figures/fig1_*.png`..`fig6_*.png`, `/docs`) with HTTP 200 across normal payloads and HTTP 422 on invalid, non-finite (`NaN`/`Infinity`/`-Infinity`), and mixed-batch payloads.
+- **Streamlit UI:** `streamlit_app.py` provides all six application workflows, renders only the selected section to keep reruns responsive, and calls the FastAPI backend for live data and inference.
+- **API Integration:** FastAPI serves `/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary`, `/dataset/sample-test`, `/predict`, `/predict/batch`, `/artifacts/figures`, and `/docs`; invalid, non-finite (`NaN`/`Infinity`/`-Infinity`), and mixed-batch requests are rejected with HTTP 422.
 - **Known Limitations:**
   1. **Historical Scope:** Data originates from two Portuguese secondary schools (`2005–2006`, `n = 1,044`); local recalibration is required for modern or external cohorts.
   2. **Zero-Inflated `G3 = 0` Cliff:** `53` records end at `G3 = 0` despite positive `G1`/`G2`, creating non-linear regression errors (`R² = 0.7518` for LSTM vs `0.8731` for RandomForest).

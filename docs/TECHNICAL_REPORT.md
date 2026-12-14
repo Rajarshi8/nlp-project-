@@ -3,13 +3,13 @@
 **Project:** Student Academic Performance Prediction System (Capstone Project — Criteria 66–76)  
 **Domain:** Educational Data Mining & Predictive Learning Analytics  
 **Dataset:** UCI Machine Learning Repository — Student Performance (`ID 320`, Cortez & Silva, 2008; License: CC BY 4.0)  
-**Technology Stack:** PyTorch, Scikit-Learn, FastAPI, Pydantic v2, React 19 (Vite 6 + Recharts), Pandas, Matplotlib/Seaborn, Pytest  
+**Technology Stack:** PyTorch, Scikit-Learn, FastAPI, Pydantic v2, Streamlit, Plotly, Pandas, Matplotlib/Seaborn, Pytest
 
 ---
 
 ## Executive Summary
 
-Early identification of students at risk of academic failure supports timely advising and targeted remediation, yet secondary-school interventions frequently occur only after final examinations. This capstone project delivers an end-to-end **Student Academic Performance Prediction System** powered by multi-task PyTorch deep learning models, evaluated against classical machine learning baselines on a leak-free held-out test cohort (`n = 166` enrollments across `100` unseen students), audited across demographic and course subgroups, and deployed behind a strict FastAPI REST backend and a six-tab interactive React web application.
+Early identification of students at risk of academic failure supports timely advising and targeted remediation, yet secondary-school interventions frequently occur only after final examinations. This capstone project delivers an end-to-end **Student Academic Performance Prediction System** powered by multi-task PyTorch deep learning models, evaluated against classical machine learning baselines on a leak-free held-out test cohort (`n = 166` enrollments across `100` unseen students), audited across demographic and course subgroups, and deployed behind a strict FastAPI REST backend and a six-tab interactive Streamlit application.
 
 The system addresses two distinct operational stages on the Portuguese 0–20 grading scale (where `G3 < 10.0` defines academic failure / at-risk status):
 
@@ -18,7 +18,7 @@ The system addresses two distinct operational stages on the Portuguese 0–20 gr
 
 A subgroup fairness audit across `sex`, `address`, `parent_edu_tier`, and `subject` reveals a key empirical finding: naive sensitive-attribute removal ("fairness through unawareness") in `EarlyInterventionANN-Fair` lowers `parent_edu_tier` grade error disparity (`mae_gap`: `0.1008 -> 0.0033`) and `subject` equal-opportunity disparity (`0.1190 -> 0.0536`), but *amplifies* `address` and `parent_edu_tier` classification disparities (`address` demographic parity diff `0.1021 -> 0.2576`; `parent_edu_tier` FPR gap `0.0822 -> 0.2375`) due to correlated socioeconomic proxies. By contrast, incorporating objective mid-year academic trajectory (`AcademicTrajectoryLSTM`) reduces false-positive rate gaps below **`0.0245`** across all four audited attributes.
 
-All automated unit, model, and API integration tests pass (**63/63 passed** under `pytest -v`: `25` in `tests/test_data_pipeline.py`, `11` in `tests/test_models.py`, and `27` in `tests/test_api.py`), the React production bundle transformed `2,003` modules cleanly (`node v26.12.1`, exit code `0`), and live FastAPI + React SPA end-to-end verification succeeded across normal, boundary, batch, and HTTP 422 edge-case workloads.
+All automated unit, model, and API integration tests pass (**63/63 passed** under `pytest -v`: `25` in `tests/test_data_pipeline.py`, `11` in `tests/test_models.py`, and `27` in `tests/test_api.py`). The Streamlit UI was verified against the live FastAPI backend for dashboard rendering, single-student inference, and held-out batch screening.
 
 ---
 
@@ -28,16 +28,16 @@ The original repository rubric table began at Criterion 67; Criterion 66 is mapp
 
 | Criterion | Capstone Requirement | Primary Evidence & Repository Artifacts | Section |
 |---|---|---|---|
-| **66** | Project Scope, Repository Structure & Reproducibility | `README.md`, `requirements.txt`, `src/config.py`, `.venv\pyvenv.cfg` (`cpython-3.14.10-windows-x86_64-none`), `frontend/package.json` (`node v26.12.1`) | Overview / Sec. 9–10 |
-| **67** | Problem Identification & Measurable Success Criteria | Dual-stage framing (`early` vs. `trajectory`), `G3` regression + `G3 < 10.0` at-risk classification, React `OverviewTab.jsx` | Section 1 |
+| **66** | Project Scope, Repository Structure & Reproducibility | `README.md`, `requirements.txt`, `src/config.py`, `.venv\pyvenv.cfg` (`cpython-3.14.10-windows-x86_64-none`) | Overview / Sec. 9–10 |
+| **67** | Problem Identification & Measurable Success Criteria | Dual-stage framing (`early` vs. `trajectory`), `G3` regression + `G3 < 10.0` at-risk classification, `streamlit_app.py` | Section 1 |
 | **68** | Dataset Documentation & Governance | `docs/DATASET_CARD.md`, UCI ID 320 (CC BY 4.0), SHA-256 anonymization, monochrome EDA (`fig1`, `fig2`) | Section 2 |
 | **69** | Data Engineering & Leak-Free Splits | `src/data_pipeline.py`, 8 early + 5 trajectory features, `GroupShuffleSplit` (`725/153/166`), zero student overlap | Section 3 |
 | **70** | Deep Learning Architecture Design | `src/models.py`: `EarlyInterventionANN`, `EarlyInterventionANN-Fair`, `AcademicTrajectoryLSTM`, `MultiTaskAcademicLoss` | Section 4 |
 | **71** | Optimization & Regularization Experiments | `src/train_and_optimize.py`, 14 trials (`optimization_experiments.csv`, `selection_summary.json`), monochrome `fig3`, `fig4` | Section 5 |
 | **72** | Held-Out Evaluation & Classical Baselines | `src/evaluate_and_audit.py`, 7-model comparison (`test_evaluation_metrics.csv`), monochrome `fig5`, `artifacts_metadata.json` | Section 6 |
 | **73** | Fairness Auditing & Ethical Limitations | `fairness_audit_subgroups.csv` (24 rows), `fairness_disparity_summary.csv` (12 rows), monochrome `fig6`, proxy-bias ablation | Section 7 |
-| **74** | Software, REST API & UI Integration | `src/inference.py`, `api/main.py`, `api/schemas.py`, `frontend/` (6-tab React SPA), `docs/DEMO_SCRIPT.md` | Section 8 |
-| **75** | Testing & Edge-Case Verification | `tests/test_*.py` (`63/63` `pytest` pass: `25/11/27`), `vite build` + live `uvicorn`/React SPA verification, 6 defect fixes | Section 9 |
+| **74** | Software, REST API & UI Integration | `src/inference.py`, `api/main.py`, `api/schemas.py`, `streamlit_app.py` (6-tab UI), `docs/DEMO_SCRIPT.md` | Section 8 |
+| **75** | Testing & Edge-Case Verification | `tests/test_*.py` (`63/63` `pytest` pass: `25/11/27`), live FastAPI/Streamlit integration verification, 6 defect fixes | Section 9 |
 | **76** | Technical Report, PDF/DOCX & Demo Docs | `docs/TECHNICAL_REPORT.md`, `src/build_technical_report.py`, `reports/Technical_Report_Student_Performance.{pdf,docx}`, `README.md` | All / Section 10 |
 
 ---
@@ -57,7 +57,7 @@ To support advising throughout the academic calendar without feature leakage, th
 Both regimes simultaneously produce:
 - **Continuous Final Grade Prediction (`G3`):** Evaluated via Mean Absolute Error (**MAE**), Root Mean Squared Error (**RMSE**), and Coefficient of Determination (**R²**), plus 5-level European/Erasmus grade bands (`I: 16–20`, `II: 14–15.9`, `III: 12–13.9`, `IV: 10–11.9`, `V: <10` via `src.config.map_grade_band`).
 - **Binary Academic Risk Classification (`at_risk = 1` iff `G3 < 10.0`):** Evaluated via **ROC-AUC**, **PR-AUC** (critical under 22.3% positive prevalence), **Recall** (sensitivity to struggling students), **F1-score**, **Precision**, **Accuracy**, and **Brier Score** (probability calibration).
-- **Subgroup Equity & Production Readiness:** Audited via demographic parity, equal opportunity, false-positive rate (FPR) gap, and MAE gap across `sex`, `address`, `parent_edu_tier`, and `subject`, alongside low-millisecond CPU inference through FastAPI and the React frontend.
+- **Subgroup Equity & Production Readiness:** Audited via demographic parity, equal opportunity, false-positive rate (FPR) gap, and MAE gap across `sex`, `address`, `parent_edu_tier`, and `subject`, alongside low-millisecond CPU inference through the FastAPI-backed Streamlit application.
 
 ---
 
@@ -304,7 +304,7 @@ Lower disparity metrics indicate closer subgroup parity:
 `AcademicInferenceService` (singleton via `@lru_cache(maxsize=1)`) loads all three PyTorch checkpoints (`early_ann.pt`, `early_ann_fair.pt`, `trajectory_lstm.pt`) and fitted scikit-learn preprocessors once at startup, validates payloads via `clean_and_validate(..., require_targets=False, deduplicate=False)`, routes `Auto` (`mode=None`) requests automatically based on homogeneous `G1`/`G2` presence (rejecting mixed graded/ungraded batches unless `early` or `early_fair` is explicitly chosen), computes clipped `predicted_g3`, Erasmus `predicted_grade_band`, calibrated `at_risk_probability`, reconciled `at_risk_flag`/`risk_tier`/`recommended_action`, anonymized `student_group_id`, and per-item CPU latency (`inference_latency_ms`).
 
 ### 8.2 FastAPI REST Backend (`api/main.py` & `api/schemas.py`)
-Strict Pydantic v2 schemas (`extra="forbid"`, integer/float bounds, categorical `Literal` domains, paired `G1`/`G2` model validator, batch `1–500` limit), a custom `RequestValidationError` handler sanitizing non-finite JSON literals, and `CORSMiddleware` protect eight REST endpoints plus static figure and SPA hosting:
+Strict Pydantic v2 schemas (`extra="forbid"`, integer/float bounds, categorical `Literal` domains, paired `G1`/`G2` model validator, batch `1–500` limit) and a custom `RequestValidationError` handler sanitizing non-finite JSON literals protect eight REST endpoints plus static figure hosting:
 
 | Method & Route | Purpose | Key Contract / Validation |
 |---|---|---|
@@ -312,20 +312,20 @@ Strict Pydantic v2 schemas (`extra="forbid"`, integer/float bounds, categorical 
 | `GET /model/info` | Model architectures & dataset stats | Serves `models/artifacts_metadata.json` |
 | `GET /metrics` | Held-out & optimization benchmarks | Serves `test_evaluation_metrics.csv` + `optimization_experiments.csv` |
 | `GET /fairness` | Subgroup audit & disparity summary | Serves `fairness_disparity_summary.csv` + `fairness_audit_subgroups.csv` |
-| `GET /dataset/summary` | Cohort KPIs, `G3` bins & failure risk | Aggregates `student_performance_cleaned.csv` (`1,044` records) for React charts |
+| `GET /dataset/summary` | Cohort KPIs, `G3` bins & failure risk | Aggregates `student_performance_cleaned.csv` (`1,044` records) for Streamlit charts |
 | `GET /dataset/sample-test` | Held-out test cohort inputs | Serves `test.csv` features (`166` rows, targets stripped) for Batch Screening |
 | `POST /predict` | Single-student multi-task inference | Supports `mode in {None, "early", "early_fair", "trajectory"}`; HTTP 422 on invalid/non-finite input |
 | `POST /predict/batch` | Batch cohort screening (`1–500`) | Preserves 1-to-1 ordering (including duplicates); HTTP 422 on mixed-batch `mode=None` |
-| `GET /` & `/artifacts/figures/*` | Production React SPA & 300-DPI PNGs | Serves compiled `frontend/dist` bundle and monochrome `reports/figures/` |
+| `GET /` & `/artifacts/figures/*` | API service information & 300-DPI PNGs | Points to Streamlit and serves monochrome `reports/figures/` |
 
-### 8.3 Six-Tab React Application (`frontend/`)
-Built with **React 19, Vite 6, Recharts, and Lucide** (`frontend/src/App.jsx` and `frontend/src/components/*`), communicating exclusively with FastAPI via `frontend/src/api/client.js` (with Vite dev-server proxying in development and single-server FastAPI static serving from `frontend/dist` in production):
-1. **Tab 1 — Overview & Problem (`OverviewTab.jsx`):** Problem framing, 4 KPI scorecards, interactive Recharts `G3` histogram and prior-failures risk bar chart, and stakeholder table.
-2. **Tab 2 — Student Predictor (`PredictorTab.jsx`):** 4 preset profiles (`Balanced Baseline`, `On-Track STEM`, `At-Risk Early Warning`, `Borderline Recovery`), full 31+2 feature form, live REST prediction cards, and advisor recommendations.
-3. **Tab 3 — Batch Risk Screening (`BatchTab.jsx`):** 1-click loading of unseen `test.csv` via `/dataset/sample-test` or custom client-side CSV parsing (validating required schema columns, `G1`/`G2` pairing, and up to `500` records per batch), rendering a Recharts risk-tier pie chart, filterable intervention table, and CSV download.
-4. **Tab 4 — Optimization & Evaluation (`EvaluationTab.jsx`):** Displays the 14 validation trials with Recharts bar comparison, 7-model test benchmark table, and Figures 3–5 served from `/artifacts/figures/`.
-5. **Tab 5 — Fairness & Limitations (`FairnessTab.jsx`):** Displays disparity summary, 24-row subgroup breakdown, Figure 6, and ethical limitations.
-6. **Tab 6 — API & Architecture (`ApiArchitectureTab.jsx`):** Displays live `/health` status, REST endpoint catalog, launch commands, and `artifacts_metadata.json`.
+### 8.3 Six-Tab Streamlit Application (`streamlit_app.py`)
+Built with **Streamlit and Plotly**, the application communicates with FastAPI for live summaries, metrics, fairness data, and model inference:
+1. **Tab 1 — Overview & Problem:** Problem framing, four KPI scorecards, interactive `G3` histogram and prior-failures risk bar chart, and stakeholder table.
+2. **Tab 2 — Student Predictor:** Four preset profiles (`Balanced Baseline`, `On-Track STEM`, `At-Risk Early Warning`, `Borderline Recovery`), complete feature form, live prediction metrics, and advisor recommendations.
+3. **Tab 3 — Batch Risk Screening:** Loads the held-out cohort through `/dataset/sample-test` or parses an uploaded CSV, scores up to `500` records per request, and renders risk-tier distribution, filterable intervention queue, and CSV export.
+4. **Tab 4 — Optimization & Evaluation:** Displays the 14 validation trials, seven-model test benchmark, and Figures 3–5.
+5. **Tab 5 — Fairness & Limitations:** Displays disparity summary, subgroup breakdown, Figure 6, and ethical limitations.
+6. **Tab 6 — API & Architecture:** Displays live `/health` status, REST endpoint catalog, launch commands, and `artifacts_metadata.json`.
 
 A structured 3–4 minute presentation walkthrough is provided in `docs/DEMO_SCRIPT.md`.
 
@@ -339,15 +339,15 @@ A structured 3–4 minute presentation walkthrough is provided in `docs/DEMO_SCR
 3. **Batch Inference Row Misalignment (`src/data_pipeline.py` & `src/inference.py`):** `clean_and_validate()` dropped duplicate rows unconditionally, breaking 1-to-1 indexing in `predict_records()`. Added `deduplicate: bool = True` (passing `deduplicate=False` in inference).
 4. **Risk-Tier / Action Contradiction & Mixed-Batch Contract (`src/inference.py`):** Reconciled `_risk_tier()` and `_recommended_action()` so `predicted_g3 < 10.0` never pairs `"at_risk_flag=True"` with `"Low Risk"` / `"On track"`. Enforced HTTP 422 rejection for mixed graded/ungraded batches under `mode=None` (`Auto`).
 5. **Non-Finite JSON `RequestValidationError` Crash (`api/main.py`):** FastAPI's default `RequestValidationError` handler crashed with `ValueError` (HTTP 500) when JSON payloads contained non-finite literals (`NaN`, `Infinity`, `-Infinity`). Fixed with a custom `@app.exception_handler(RequestValidationError)` using `_sanitize_validation_value()` to convert non-finite floats into JSON-safe strings so HTTP 422 JSON is returned cleanly.
-6. **Virtual Environment, Monochrome Figures & React Build (`frontend/` & `.venv`):** Repaired `.venv\pyvenv.cfg` to `cpython-3.14.10-windows-x86_64-none`; re-rendered all 6 figures in `reports/figures/` at 300 DPI in pure grayscale (`max_chroma == 0`), fixing `fig1` right-panel legend overlap; added `"rollup": "npm:@rollup/wasm-node@^4.34.0"` in `frontend/package.json` to resolve Windows Rollup native allocation panics (`npm run build` transformed `2,003` modules cleanly, `node v26.12.1`, exit code `0`).
+6. **Streamlit Frontend Migration & Monochrome Figures:** Repaired `.venv\pyvenv.cfg` to `cpython-3.14.10-windows-x86_64-none`, migrated the six frontend workflows from React to Streamlit, and retained the six 300-DPI monochrome figures in `reports/figures/`.
 
 ### 9.2 Verification Results Summary
 - **Automated Test Suite (`.\.venv\Scripts\python.exe -m pytest -v tests`):** **63/63 tests passed** (100% pass, exit code 0):
   - `tests/test_data_pipeline.py` (**25/25 passed**): Raw loading (`1,044` rows), leak-free `GroupShuffleSplit`, `0`/`20` boundary values, domain/bounds exceptions, sensitive-attribute exclusion, optional/half-present `G1`/`G2`, `deduplicate` flag behavior, mode validation, missing-column/non-finite schema checks, and missing raw-directory errors.
   - `tests/test_models.py` (**11/11 passed**): `EarlyInterventionANN` (`BatchNorm1d` & `LayerNorm` single-sample paths) and `AcademicTrajectoryLSTM` (multi-layer & 1-layer) forward shapes and `MultiTaskAcademicLoss`, invalid activation error handling, trajectory monotonicity, duplicate batch alignment, empty/invalid-mode errors, Erasmus grade band boundaries, risk-tier/action consistency, and mixed-batch contract.
-  - `tests/test_api.py` (**27/27 passed**): `/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary`, `/dataset/sample-test`, `/artifacts/figures/fig1_...png`..`fig6_...png` (verifying `max_chroma == 0`), `/` React SPA HTML & `/assets/*` bundles, `/docs`, `/predict` (`early`, `early_fair`, `trajectory`, explicit `G1=None/G2=None`), boundary min/max batch, HTTP 422 validation checks (float-for-int, out-of-bounds, non-finite `NaN`/`Infinity`/`-Infinity`, invalid `mode`, missing `students`), duplicate & mixed-batch contracts, and failing-grade risk consistency.
+  - `tests/test_api.py` (**27/27 passed**): `/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary`, `/dataset/sample-test`, `/artifacts/figures/fig1_...png`..`fig6_...png` (verifying `max_chroma == 0`), API root information, `/docs`, `/predict` (`early`, `early_fair`, `trajectory`, explicit `G1=None/G2=None`), boundary min/max batch, HTTP 422 validation checks (float-for-int, out-of-bounds, non-finite `NaN`/`Infinity`/`-Infinity`, invalid `mode`, missing `students`), duplicate & mixed-batch contracts, and failing-grade risk consistency.
 - **Live End-to-End Integration & Sandbox Behavior:**
-  - **FastAPI + React SPA (`.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000`):** Verified HTTP 200 across `/`, `/assets/*`, `/health`, `/model/info`, `/metrics`, `/fairness`, `/dataset/summary` (`1,044` records), `/dataset/sample-test` (`166` rows), `/artifacts/figures/fig1_*.png`..`fig6_*.png`, `/docs`, `POST /predict` (`early`, `trajectory`), and `POST /predict/batch`, plus HTTP 422 on invalid and mixed payloads.
+  - **FastAPI + Streamlit:** Verified the Streamlit health route, live API status and dashboard data, single-student prediction, held-out batch scoring, evaluation metrics, and fairness audit; FastAPI API routes and HTTP 422 validation remain covered by `tests/test_api.py`.
   - **Windows Sandbox Note:** On Windows Python 3.14 inside restricted sandboxes that block loopback socket creation, `TestClient` (`anyio` / `asyncio.ProactorEventLoop._make_self_pipe`) and `uvicorn` loopback bindings require unsandboxed execution, whereas `tests/test_data_pipeline.py` and `tests/test_models.py` run cleanly inside or outside the sandbox.
 
 ---

@@ -1,4 +1,4 @@
-"""FastAPI backend exposing trained PyTorch student performance models and serving the React SPA."""
+"""FastAPI backend exposing trained PyTorch student performance models."""
 
 from __future__ import annotations
 
@@ -9,9 +9,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from api.schemas import (
     BatchPredictionRequest,
@@ -20,7 +18,7 @@ from api.schemas import (
     PredictionRequest,
     PredictionResponse,
 )
-from src.config import DATA_PROCESSED_DIR, FIGURES_DIR, PROJECT_ROOT, TABLES_DIR
+from src.config import DATA_PROCESSED_DIR, FIGURES_DIR, TABLES_DIR
 from src.inference import get_inference_service
 
 app = FastAPI(
@@ -32,18 +30,14 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@app.get("/", include_in_schema=False)
+def service_info():
+    """Point API visitors to the Streamlit frontend and interactive API docs."""
+    return {
+        "service": "Student Academic Performance Prediction API",
+        "frontend": "Run streamlit run streamlit_app.py to start the Streamlit application.",
+        "docs": "/docs",
+    }
 
 
 def _sanitize_validation_value(value: Any) -> Any:
@@ -232,16 +226,10 @@ def predict_batch(payload: BatchPredictionRequest) -> BatchPredictionResponse:
 
 
 if FIGURES_DIR.exists():
+    from fastapi.staticfiles import StaticFiles
+
     app.mount(
         "/artifacts/figures",
         StaticFiles(directory=str(FIGURES_DIR)),
         name="figures",
-    )
-
-FRONTEND_DIST_DIR = PROJECT_ROOT / "frontend" / "dist"
-if FRONTEND_DIST_DIR.exists():
-    app.mount(
-        "/",
-        StaticFiles(directory=str(FRONTEND_DIST_DIR), html=True),
-        name="frontend",
     )

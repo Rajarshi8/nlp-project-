@@ -15,9 +15,6 @@ __pycache__/
 # Streamlit runtime
 .streamlit/secrets.toml
 
-# Frontend dependencies
-frontend/node_modules/
-
 # System & temporary office files
 .DS_Store
 Thumbs.db

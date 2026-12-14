@@ -284,7 +284,7 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
     meta = {
         "tag": "AM791 · NEURAL NETWORKS AND DEEP LEARNING LAB",
         "title": "Student Academic Performance Prediction System",
-        "subtitle": "Capstone Project Report — End-to-End Deep Learning Application (PyTorch, FastAPI & React)",
+        "subtitle": "Capstone Project Report — End-to-End Deep Learning Application (PyTorch, FastAPI & Streamlit)",
     }
 
     # Curated optimization trials for clean readability
@@ -371,7 +371,7 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
                 ("Live Application", "https://capstoneproject.chiragnahata.dpdns.org"),
                 ("GitHub Repository", "https://github.com/chiragnahata/Capstone-Project"),
                 ("Dataset & License", "UCI Student Performance (ID 320, Cortez & Silva 2008) — CC BY 4.0"),
-                ("Technology Stack", "PyTorch 2.15, Scikit-Learn, FastAPI, React 19 (Vite 6), Pytest (63/63 passing)"),
+                ("Technology Stack", "PyTorch 2.15, Scikit-Learn, FastAPI, Streamlit, Plotly, Pytest (63/63 passing)"),
             ),
             font_size=8.8,
             col_widths_in=(1.85, 5.15),
@@ -387,7 +387,7 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
         ParagraphBlock(
             "Success is measured across regression accuracy (MAE, RMSE, R²), imbalanced risk detection (ROC-AUC, PR-AUC, Recall, "
             "F1-score, and Brier calibration), subgroup fairness parity (demographic parity, equal opportunity, and false-positive rate gaps), "
-            "and production readiness through a validated REST API and interactive React web interface."
+            "and production readiness through a validated REST API and interactive Streamlit web interface."
         ),
         HeadingBlock("2. Dataset, Preprocessing & Feature Engineering", level=1),
         ParagraphBlock(
@@ -525,26 +525,28 @@ def _collect_report_blocks() -> Tuple[dict, List[ReportBlock]]:
         HeadingBlock("6. Application Architecture, Testing & Deployment", level=1),
         ParagraphBlock(
             "The trained PyTorch checkpoints are served through a FastAPI backend validated with strict Pydantic v2 domain bounds and non-finite "
-            "JSON (NaN/Infinity) sanitization, paired with a six-tab React 19 (Vite 6 + Recharts) web frontend covering cohort analytics, "
+            "JSON (NaN/Infinity) sanitization, paired with a six-tab Streamlit web frontend covering cohort analytics, "
             "single-student prediction presets, batch CSV screening (1–500 records), optimization benchmarks, fairness audits, and system status. "
-            "The application is containerized via a multi-stage Dockerfile and deployed live on Coolify."
+            "The Streamlit frontend is containerized in a Python runtime and connects to the FastAPI backend through "
+            "the configurable STUDENT_API_URL setting."
         ),
         TableBlock(
             caption="Table 5: System Components, API Contract & Verification Results",
             headers=("Component / Verification", "Implementation & Observed Outcome"),
             rows=(
                 ("REST Endpoints", "GET /health, /model/info, /metrics, /fairness, /dataset/summary, /dataset/sample-test; POST /predict, /predict/batch"),
-                ("React Frontend", "6-tab SPA compiled cleanly (2,003 modules via Vite 6) and served statically by FastAPI on port 8000"),
-                ("Automated Testing", "63/63 pytest tests passing (25 data pipeline/leakage, 11 PyTorch models, 27 API/SPA normal & HTTP 422 edge cases)"),
-                ("Live Deployment", "Multi-stage Dockerfile (Node 22 + Python 3.12 CPU PyTorch) hosted at capstoneproject.chiragnahata.dpdns.org"),
+                ("Streamlit Frontend", "Six-tab UI for cohort analytics, prediction, batch screening, evaluation, and fairness audits"),
+                ("Automated Testing", "63/63 pytest tests passing (25 data pipeline/leakage, 11 PyTorch models, 27 API normal & HTTP 422 edge cases)"),
+                ("Containerization", "Python 3.12 CPU PyTorch and Streamlit frontend image; configure FastAPI URL with STUDENT_API_URL"),
             ),
             font_size=8.5,
             col_widths_in=(1.85, 5.15),
         ),
         HeadingBlock("7. Local Setup & Live Demonstration Steps", level=1),
         ParagraphBlock(
-            "Start the backend and UI locally inside .venv with python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 and open "
-            "http://127.0.0.1:8000/ (or visit the live deployment URL). Run .\\.venv\\Scripts\\python.exe -m pytest -v tests to verify all 63 tests. "
+            "Start FastAPI with python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 and Streamlit with python -m streamlit run "
+            "streamlit_app.py, then open http://localhost:8501 (or visit the live deployment URL). Run "
+            ".\\.venv\\Scripts\\python.exe -m pytest -v tests to verify all 63 tests. "
             "During evaluation, review cohort metrics (Tab 1), compare intake vs. mid-year student predictions (Tab 2), run batch CSV screening (Tab 3), "
             "inspect optimization and fairness charts (Tabs 4–5), and verify live backend readiness (Tab 6)."
         ),

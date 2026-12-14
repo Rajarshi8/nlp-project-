@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +14,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import uvicorn
 
 from src.config import CATEGORICAL_DOMAINS, NUMERIC_BOUNDS, PROJECT_ROOT
 
@@ -112,15 +115,61 @@ class APIError(RuntimeError):
     """Raised when the FastAPI backend request fails."""
 
 
+class _ThreadedUvicornServer(uvicorn.Server):
+    """Uvicorn server variant safe to run inside a background daemon thread."""
+
+    def install_signal_handlers(self) -> None:
+        return None
+
+
+def _is_backend_reachable(api_base_url: str, timeout_seconds: float = 1.0) -> bool:
+    """Return True if the FastAPI /health endpoint responds with HTTP 200."""
+    try:
+        with httpx.Client(trust_env=False, timeout=timeout_seconds) as client:
+            response = client.get(f"{api_base_url}/health")
+            return response.is_success
+    except httpx.RequestError:
+        return False
+
+
+@st.cache_resource(show_spinner="Starting embedded FastAPI backend...")
+def ensure_local_backend(api_base_url: str) -> bool:
+    """Start an in-process FastAPI server when using the default local URL and none is running."""
+    if api_base_url not in {"http://127.0.0.1:8000", "http://localhost:8000"}:
+        return False
+    if _is_backend_reachable(api_base_url):
+        return True
+
+    config = uvicorn.Config(
+        "api.main:app",
+        host="127.0.0.1",
+        port=8000,
+        log_level="warning",
+    )
+    server = _ThreadedUvicornServer(config)
+    thread = threading.Thread(target=server.run, name="embedded-fastapi", daemon=True)
+    thread.start()
+
+    deadline = time.monotonic() + 20.0
+    while time.monotonic() < deadline:
+        if _is_backend_reachable(api_base_url, timeout_seconds=0.5):
+            return True
+        time.sleep(0.25)
+    return False
+
+
 def api_request(path: str, payload: dict[str, Any] | None = None) -> Any:
     """Call the FastAPI backend and surface its validation messages."""
     try:
-        response = httpx.request(
-            "POST" if payload is not None else "GET",
-            f"{API_BASE_URL}{path}",
-            json=payload,
+        with httpx.Client(
+            trust_env=False,
             timeout=httpx.Timeout(connect=3.0, read=60.0, write=10.0, pool=3.0),
-        )
+        ) as client:
+            response = client.request(
+                "POST" if payload is not None else "GET",
+                f"{API_BASE_URL}{path}",
+                json=payload,
+            )
     except httpx.RequestError as exc:
         raise APIError(
             f"Cannot connect to FastAPI at {API_BASE_URL}. Start the API server or set "
@@ -148,10 +197,11 @@ def api_request(path: str, payload: dict[str, Any] | None = None) -> Any:
 def get_api_data(path: str, api_base_url: str) -> Any:
     """Fetch read-only dashboard data with a short cache to limit API traffic."""
     try:
-        response = httpx.get(
-            f"{api_base_url}{path}",
+        with httpx.Client(
+            trust_env=False,
             timeout=httpx.Timeout(connect=3.0, read=20.0, write=5.0, pool=3.0),
-        )
+        ) as client:
+            response = client.get(f"{api_base_url}{path}")
     except httpx.RequestError as exc:
         raise APIError(f"Cannot connect to FastAPI at {api_base_url}. Start the API server.") from exc
     try:
@@ -186,7 +236,7 @@ def show_figure(filename: str, caption: str) -> None:
     """Render a report image if the generated artifact exists."""
     image_path = PROJECT_ROOT / "reports" / "figures" / filename
     if image_path.is_file():
-        st.image(str(image_path), caption=caption, width="stretch")
+        st.image(str(image_path), caption=caption, use_container_width=True)
     else:
         st.warning(f"Figure not found: {image_path}")
 
@@ -231,7 +281,7 @@ def render_overview() -> None:
             color_discrete_map={"Math": "#1d4ed8", "Portuguese": "#0f766e"},
         )
         chart.add_vline(x=9.5, line_dash="dash", line_color="#dc2626", annotation_text="Pass threshold (10)")
-        st.plotly_chart(chart, width="stretch")
+        st.plotly_chart(chart, use_container_width=True)
     with right:
         failures = pd.DataFrame(summary["risk_by_failures"])
         chart = px.bar(
@@ -239,7 +289,7 @@ def render_overview() -> None:
             labels={"failures": "Prior class failures", "value": "At-risk rate (%)", "variable": "Subject"},
             color_discrete_map={"Math": "#1d4ed8", "Portuguese": "#0f766e"},
         )
-        st.plotly_chart(chart, width="stretch")
+        st.plotly_chart(chart, use_container_width=True)
 
     st.markdown("#### Target Users, Objectives & Measurable Outcomes")
     st.dataframe(
@@ -249,7 +299,7 @@ def render_overview() -> None:
             ["Institutional Leadership", "Cohort risk triage & subgroup equity auditing", "Batch Screening & Fairness Audit", "Demographic parity, equal opportunity, and FPR gaps across groups"],
         ], columns=["Stakeholder", "Decision Supported", "Operational Mode", "Key Indicator & Safeguard"]),
         hide_index=True,
-        width="stretch",
+        use_container_width=True,
     )
 
 
@@ -397,7 +447,7 @@ def render_batch() -> None:
     )
     load_col, upload_col = st.columns(2)
     with load_col:
-        if st.button("Load Held-Out Test Cohort (test.csv)", width="stretch"):
+        if st.button("Load Held-Out Test Cohort (test.csv)", use_container_width=True):
             try:
                 cohort = api_request("/dataset/sample-test")
                 st.session_state["batch_records"] = cohort["records"]
@@ -449,11 +499,11 @@ def render_batch() -> None:
                 color="Risk tier",
                 color_discrete_map={"Low Risk": "#16a34a", "Moderate Risk": "#f59e0b", "High Risk": "#dc2626"},
             )
-            st.plotly_chart(figure, width="stretch")
+            st.plotly_chart(figure, use_container_width=True)
             output = pd.DataFrame(predictions).to_csv(index=False).encode("utf-8")
             st.download_button(
                 "Download Predictions CSV", output, "batch_academic_risk_predictions.csv",
-                "text/csv", width="stretch",
+                "text/csv", use_container_width=True,
             )
         with right:
             st.markdown("#### Sorted Advisor Intervention Queue")
@@ -472,7 +522,7 @@ def render_batch() -> None:
             })
             result_frame["Risk Prob"] = result_frame["Risk Prob"].map(lambda value: f"{value * 100:.1f}%")
             result_frame["Pred G3"] = result_frame["Pred G3"].map(lambda value: f"{value:.2f}")
-            st.dataframe(result_frame, hide_index=True, width="stretch", height=440)
+            st.dataframe(result_frame, hide_index=True, use_container_width=True, height=440)
 
 
 def render_evaluation() -> None:
@@ -492,11 +542,11 @@ def render_evaluation() -> None:
             trial_frame, x="val_rmse", y="trial_id", orientation="h",
             labels={"val_rmse": "Validation RMSE (lower is better)", "trial_id": "Trial"},
         )
-        st.plotly_chart(chart, width="stretch")
-        st.dataframe(trial_frame, hide_index=True, width="stretch")
+        st.plotly_chart(chart, use_container_width=True)
+        st.dataframe(trial_frame, hide_index=True, use_container_width=True)
     st.markdown("#### Held-Out Test Benchmark (166 Unseen Enrollments / 100 Unseen Students)")
     if test_rows:
-        st.dataframe(pd.DataFrame(test_rows), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame(test_rows), hide_index=True, use_container_width=True)
     figure_columns = st.columns(3)
     for column, filename, caption in zip(
         figure_columns,
@@ -522,7 +572,7 @@ def render_fairness() -> None:
     )
     st.markdown("#### Disparity Summary on Held-Out Test Set (Lower = More Equitable)")
     disparity = pd.DataFrame(fairness.get("disparity_summary", []))
-    st.dataframe(disparity, hide_index=True, width="stretch")
+    st.dataframe(disparity, hide_index=True, use_container_width=True)
     left, right = st.columns(2)
     with left:
         model_names = ["All 3 Models"] + sorted({row["model"] for row in fairness.get("subgroup_metrics", [])})
@@ -531,7 +581,7 @@ def render_fairness() -> None:
         if selected_model != "All 3 Models":
             subgroup_rows = [row for row in subgroup_rows if row["model"] == selected_model]
         st.markdown("#### Subgroup Breakdown")
-        st.dataframe(pd.DataFrame(subgroup_rows), hide_index=True, width="stretch", height=430)
+        st.dataframe(pd.DataFrame(subgroup_rows), hide_index=True, use_container_width=True, height=430)
     with right:
         st.markdown("#### Subgroup MAE & Flag Rate Comparison")
         show_figure("fig6_fairness_audit.png", "Fairness subgroup comparison")
@@ -560,7 +610,7 @@ def render_architecture(health: Any, model_info: Any) -> None:
             ["/predict", "POST", "Single-student prediction (early, early_fair, trajectory)"],
             ["/predict/batch", "POST", "Batch screening (1–500 students)"],
         ]
-        st.dataframe(pd.DataFrame(endpoints, columns=["Endpoint", "Method", "Purpose"]), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame(endpoints, columns=["Endpoint", "Method", "Purpose"]), hide_index=True, use_container_width=True)
         st.markdown(f"Interactive OpenAPI documentation: [{API_BASE_URL}/docs]({API_BASE_URL}/docs)")
     with right:
         st.markdown("#### Development & Production Launch Commands")
@@ -591,10 +641,11 @@ def main() -> None:
     with st.sidebar:
         st.markdown("### Backend")
         st.caption(f"FastAPI: {API_BASE_URL}")
-        if st.button("Refresh backend data", width="stretch"):
+        if st.button("Refresh backend data", use_container_width=True):
             get_api_data.clear()
             st.rerun()
 
+    ensure_local_backend(API_BASE_URL)
     health = load_data("/health")
     if health and health.get("status") == "healthy":
         st.success(f"FastAPI Connected ({len(health.get('models_loaded', []))} PyTorch Models)")
